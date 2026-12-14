@@ -16,6 +16,16 @@ $version = ([xml](Get-Content $proj)).Project.PropertyGroup.Version | Where-Obje
 $archive = Join-Path $root "Versions\Archive\Orchard-$version.exe"
 if (Test-Path $archive) { throw "Version $version is already archived. Raise <Version> in the csproj, then publish again." }
 
+# plumesign (Impactor, MIT) ships inside Orchard.exe to sign and install iPhone apps. It's fetched from Impactor's
+# release, never committed, and must match the known hash. A newer one needs this tag, the hash and Phone.cs's Tool name raised.
+$tool = Join-Path $root "src\Orchard\Tools\plumesign.exe"
+$toolHash = "94664749fbbceb9a16bf89583f473dafb9b35c8d058a9d8665dc963b3453c6fc"
+if (-not (Test-Path $tool) -or (Get-FileHash $tool).Hash -ne $toolHash) {
+    New-Item -ItemType Directory -Force (Split-Path $tool) | Out-Null
+    gh release download v2.7.3 -R claration/impactor -p plumesign-windows-x86_64.exe -O $tool --clobber
+    if (-not (Test-Path $tool) -or (Get-FileHash $tool).Hash -ne $toolHash) { Remove-Item $tool -ErrorAction SilentlyContinue; throw "plumesign didn't download, or doesn't match its known hash." }
+}
+
 & $dotnet publish $proj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $out
 if ($LASTEXITCODE -ne 0) { throw "Publish failed." }

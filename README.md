@@ -36,15 +36,12 @@ Each successful build needs a new version number (the **Version** box moves on b
 ## Getting the app onto a device
 
 - **Mac:** unzip the `macOS.zip` file. The first time, macOS blocks the app because it has no Apple signature: open System Settings, go to Privacy & Security and click **Open Anyway**.
-- **iPhone and iPad:** plug the iPhone in and press **Install on my iPhone**. Orchard signs the newest `iOS.ipa` with your own Apple ID and installs it, using [xtool](https://github.com/xtool-org/xtool). With a free Apple ID the app stops working after 7 days: press Install again to renew it. Putting an app on the App Store needs Apple's paid developer program ($99 a year), which Orchard doesn't handle yet.
+- **iPhone and iPad:** plug the iPhone in and press **Install on my iPhone**. Orchard signs the newest `iOS.ipa` with your own Apple ID and installs it. With a free Apple ID the app stops working after 7 days: press Install again to renew it. Putting an app on the App Store needs Apple's paid developer program ($99 a year), which Orchard doesn't handle yet.
 
-  The first time, Orchard walks you through a one-time setup, asking before each step:
-  1. Apple's free **Apple Devices** app from the Microsoft Store. Open it once with the iPhone plugged in and tap **Trust** on the phone.
-  2. **WSL** (Linux inside Windows), which xtool runs in. Orchard sets it up by itself: Windows asks for permission once, and the PC may need a restart (Orchard offers it). Orchard then downloads its own copy of Ubuntu (about 350 MB) and keeps it apart from any Linux you have, under `%LOCALAPPDATA%\Orchard\Linux`. There's no Linux user name or password to make.
-  3. WSL's **mirrored networking**, so Orchard's Linux can reach the Apple Devices app. Orchard turns it on by itself, and asks first if you already have WSL settings of your own (`.wslconfig`).
-  4. In the install window: xtool downloads itself, and you sign in with your Apple ID and the code Apple sends you. A free Apple ID uses Apple's private sign-in, so xtool's makers suggest a spare Apple ID.
-
-  After the first install, two switches on the iPhone let the app open: trust yourself under Settings > General > VPN & Device Management, and turn on Settings > Privacy & Security > Developer Mode (the phone restarts). A sideloading tool such as Sideloadly works too, if you'd rather not set up WSL.
+  The signing tool, plumesign from [Impactor](https://github.com/claration/impactor), is built into Orchard.exe: nothing else to install, and nothing lost when Windows is reinstalled. The first time:
+  1. If Apple's free **Apple Devices** app isn't on the PC, Orchard offers to install it from the Microsoft Store (it carries the iPhone's USB driver, which only Apple may hand out). Plug in the iPhone, unlock it and tap **Trust**.
+  2. Orchard asks for your Apple ID email. The install window then asks for its password and the code Apple sends you; they go only to Apple. A free Apple ID signs in the way Xcode does, through Apple's private sign-in, so a spare Apple ID is the cautious choice. Later installs don't ask again.
+  3. On the iPhone, trust yourself under Settings > General > VPN & Device Management, and turn on Settings > Privacy & Security > Developer Mode (the phone restarts).
 
 ## Good to know
 
@@ -56,8 +53,10 @@ Each successful build needs a new version number (the **Version** box moves on b
 
 ## Building Orchard itself
 
-You need the .NET 8 SDK. Run `publish.ps1`; it makes `Orchard.exe` and keeps a copy of every version in `Versions\Archive`.
+You need the .NET 8 SDK and the GitHub tool (`gh`). Run `publish.ps1`; it fetches plumesign from Impactor's release (checked against its known hash), makes `Orchard.exe` and keeps a copy of every version in `Versions\Archive`.
 
 ## License
 
 MIT: free for anyone to use, change and share. See [LICENSE](LICENSE).
+
+Orchard.exe includes plumesign from [Impactor](https://github.com/claration/impactor), Copyright 2025 Samara M, under the MIT License: see [LICENSE-Impactor.txt](src/Orchard/Tools/LICENSE-Impactor.txt).

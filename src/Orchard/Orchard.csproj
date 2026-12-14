@@ -9,7 +9,7 @@
     <RootNamespace>Orchard</RootNamespace>
     <AssemblyName>Orchard</AssemblyName>
     <LangVersion>latest</LangVersion>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Authors>DontGoToCollege</Authors>
     <Product>Orchard</Product>
     <Description>Make iPhone, iPad and Mac apps on Windows: designer, code editor and cloud Mac builds</Description>
@@ -24,6 +24,8 @@
     <!-- The starter files every new app is made from, and the Swift colouring rules. -->
     <EmbeddedResource Include="Template\**\*" LogicalName="Template/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="Swift.xshd" LogicalName="Swift.xshd" />
+    <!-- Fetched by publish.ps1 from Impactor's release, never committed. -->
+    <EmbeddedResource Include="Tools\plumesign.exe" LogicalName="plumesign.exe" />
   </ItemGroup>
 
 </Project>

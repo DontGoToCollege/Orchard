@@ -23,8 +23,6 @@ public static class Cloud
         psi.Environment["GH_PROMPT_DISABLED"] = "1";
         psi.Environment["GIT_TERMINAL_PROMPT"] = "0";
         psi.Environment["NO_COLOR"] = "1";
-        // wsl.exe writes UTF-16 unless asked for UTF-8.
-        psi.Environment["WSL_UTF8"] = "1";
         using var p = Process.Start(psi)!;
         var o = p.StandardOutput.ReadToEndAsync();
         var e = p.StandardError.ReadToEndAsync();

@@ -305,7 +305,7 @@ public sealed class MainWindow : Window
     async void InstallOnPhone()
     {
         if (app == null) { Log("Open or make an app first."); return; }
-        try { await Phone.Install(app, Log, q => MessageBox.Show(this, q, "Orchard", MessageBoxButton.YesNo) == MessageBoxResult.Yes); }
+        try { await Phone.Install(app, Log, q => MessageBox.Show(this, q, "Orchard", MessageBoxButton.YesNo) == MessageBoxResult.Yes, q => Ask(q, "Install on my iPhone")); }
         catch (Exception ex) { Log("That didn't work: " + ex.Message); }
     }
 
