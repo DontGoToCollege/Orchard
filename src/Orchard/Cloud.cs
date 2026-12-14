@@ -191,18 +191,21 @@ public static class Cloud
                 return null;
             }
             log("Making the app's GitHub page...");
-            await Must(dir, "gh", "repo", "create", repo, "--public", "--source", ".", "--remote", "origin", "--push");
+            await Must(dir, "gh", "repo", "create", repo, "--public", "--source", ".", "--remote", "origin");
         }
-        else
+        // The build starts the moment the code arrives, so the paid account's key must be there first.
+        if (Apple.Load() is { } paid)
         {
-            log("Sending the code to GitHub...");
-            var push = await Run(dir, "git", "push", "origin", "HEAD");
-            if (push.Code != 0)
-            {
-                log("GitHub didn't take the code. If you changed this app on another computer, open the app again to fetch those changes first.");
-                log(push.Err);
-                return null;
-            }
+            log("Giving the cloud Mac your Apple developer key (as secrets only its builds can read)...");
+            await paid.SetSecrets(dir);
+        }
+        log("Sending the code to GitHub...");
+        var push = await Run(dir, "git", "push", "-u", "origin", "HEAD");
+        if (push.Code != 0)
+        {
+            log("GitHub didn't take the code. If you changed this app on another computer, open the app again to fetch those changes first.");
+            log(push.Err);
+            return null;
         }
 
         var sha = (await Must(dir, "git", "rev-parse", "HEAD")).Out;
@@ -278,7 +281,7 @@ public static class Cloud
         await Must(dir, new[] { "gh", "release", "create", "v" + version }.Concat(kept).Concat(new[]
         {
             "--title", $"{name} {version}",
-            "--notes", "Built on a GitHub cloud Mac by Orchard. The .ipa (iPhone and iPad) has no Apple signature: install it with Orchard's Install on my iPhone button " +
+            "--notes", "Built on a GitHub cloud Mac by Orchard. Install the .ipa (iPhone and iPad) with Orchard's Install on my iPhone button " +
                        "or a sideloading tool such as Sideloadly. For the Mac, unzip macOS.zip, and the first time allow the app under System Settings > Privacy & Security.",
         }).ToArray());
         log($"Done: {name} {version} is built. The files are in Versions\\Archive and on the app's GitHub Releases page.");

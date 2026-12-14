@@ -36,12 +36,14 @@ Each successful build needs a new version number (the **Version** box moves on b
 ## Getting the app onto a device
 
 - **Mac:** unzip the `macOS.zip` file. The first time, macOS blocks the app because it has no Apple signature: open System Settings, go to Privacy & Security and click **Open Anyway**.
-- **iPhone and iPad:** plug the iPhone in and press **Install on my iPhone**. Orchard signs the newest `iOS.ipa` with your own Apple ID and installs it. With a free Apple ID the app stops working after 7 days: press Install again to renew it. Putting an app on the App Store needs Apple's paid developer program ($99 a year), which Orchard doesn't handle yet.
+- **iPhone and iPad:** plug the iPhone in and press **Install on my iPhone**. The installing tool, plumesign from [Impactor](https://github.com/claration/impactor), is built into Orchard.exe: nothing else to install, and nothing lost when Windows is reinstalled. The first time, if Apple's free **Apple Devices** app isn't on the PC, Orchard offers to install it from the Microsoft Store (it carries the iPhone's USB driver, which only Apple may hand out). Plug in the iPhone, unlock it and tap **Trust**.
 
-  The signing tool, plumesign from [Impactor](https://github.com/claration/impactor), is built into Orchard.exe: nothing else to install, and nothing lost when Windows is reinstalled. The first time:
-  1. If Apple's free **Apple Devices** app isn't on the PC, Orchard offers to install it from the Microsoft Store (it carries the iPhone's USB driver, which only Apple may hand out). Plug in the iPhone, unlock it and tap **Trust**.
-  2. Orchard asks for your Apple ID email. The install window then asks for its password and the code Apple sends you; they go only to Apple. A free Apple ID signs in the way Xcode does, through Apple's private sign-in, so a spare Apple ID is the cautious choice. Later installs don't ask again.
-  3. On the iPhone, trust yourself under Settings > General > VPN & Device Management, and turn on Settings > Privacy & Security > Developer Mode (the phone restarts).
+  Apps are signed one of two ways:
+
+  - **With a free Apple ID** (the default). Orchard asks for the Apple ID and its password in its own boxes (the password shows as dots and goes only to Apple), and for Apple's code if Apple sends one. Later installs don't ask again. Apps stop working after 7 days: press Install again to renew them. Every Windows tool signs free accounts by imitating Xcode, and Apple sometimes locks accounts that sign in that way, so **use a spare Apple ID**, not your main one.
+  - **With Apple's paid developer program** ($99 a year). Press **Apple developer account** and give Orchard an App Store Connect API key (a Team key with the Admin role, made under Users and Access > Integrations in App Store Connect). The cloud Mac then signs the app with Apple's own tools, so there's no Apple ID sign-in to lock, and apps last a year. Press Install once with the iPhone plugged in to register it with your account, then build. The key is kept encrypted for your Windows user, and each app's GitHub page gets it as secrets that only its cloud builds can read.
+
+  The first time, on the iPhone: trust yourself under Settings > General > VPN & Device Management (free Apple ID only), and turn on Settings > Privacy & Security > Developer Mode (the phone restarts). Putting an app on the App Store isn't handled yet.
 
 ## Good to know
 

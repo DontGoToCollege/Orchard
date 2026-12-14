@@ -83,7 +83,8 @@ public sealed class MainWindow : Window
         build = B("▶ Build on a cloud Mac", BuildNow, "Saves everything, builds the Mac and iPhone/iPad apps, takes screenshots, and keeps the result");
         build.FontWeight = FontWeights.Bold;
         B("Finished builds", () => { if (app != null) Process.Start("explorer.exe", Directory.CreateDirectory(Path.Combine(app, "Versions", "Archive")).FullName); }, "Open the folder of every build made so far");
-        B("Install on my iPhone", InstallOnPhone, "Signs the newest iPhone app with your Apple ID and installs it on your plugged-in iPhone");
+        B("Install on my iPhone", InstallOnPhone, "Installs the newest iPhone app on your plugged-in iPhone");
+        B("Apple developer account", AppleAccount, "Use a paid Apple developer account, so the cloud Mac signs the app and no Apple ID sign-in is needed");
         B("GitHub page", async () => { if (app != null && await Cloud.HasGitHub(app)) await Cloud.Run(app, "gh", "repo", "view", "--web"); else Log("This app isn't on GitHub yet. The first build puts it there."); }, "Open the app's page on GitHub");
 
         tree.MouseDoubleClick += (_, _) => { if (tree.SelectedItem is TreeViewItem { Tag: string p } && File.Exists(p)) Guard(() => Open(p)); };
@@ -305,7 +306,40 @@ public sealed class MainWindow : Window
     async void InstallOnPhone()
     {
         if (app == null) { Log("Open or make an app first."); return; }
-        try { await Phone.Install(app, Log, q => MessageBox.Show(this, q, "Orchard", MessageBoxButton.YesNo) == MessageBoxResult.Yes, q => Ask(q, "Install on my iPhone")); }
+        try { await Phone.Install(app, Log, q => MessageBox.Show(this, q, "Orchard", MessageBoxButton.YesNo) == MessageBoxResult.Yes, (q, secret) => Dispatcher.Invoke(() => Ask(q, "Install on my iPhone", "", secret))); }
+        catch (Exception ex) { Log("That didn't work: " + ex.Message); }
+    }
+
+    async void AppleAccount()
+    {
+        if (Apple.Load() != null)
+        {
+            if (MessageBox.Show(this, "Orchard uses your paid Apple developer account. Stop using it and go back to signing with a free Apple ID?", "Orchard", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            {
+                Apple.Forget();
+                Log("Orchard no longer uses the paid account. Apps already on GitHub keep its key as secrets until you delete them there (Settings > Secrets).");
+            }
+            return;
+        }
+        if (MessageBox.Show(this,
+                "With Apple's paid developer program ($99 a year), the cloud Mac signs the iPhone app with Apple's own tools, so Orchard never signs in with an Apple ID (nothing for Apple to lock) and apps last a year instead of 7 days.\n\n" +
+                "You need an API key: in App Store Connect, open Users and Access > Integrations > App Store Connect API, make a Team key with the Admin role, and download its .p8 file (Apple lets you download it only once).\n\nSet it up now?",
+                "Orchard", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        var issuer = Ask("Issuer ID (shown above the list of keys in App Store Connect):", "Apple developer account");
+        if (issuer == "") return;
+        var keyId = Ask("Key ID (the key's row in that list):", "Apple developer account");
+        if (keyId == "") return;
+        var team = Ask("Team ID (developer.apple.com > Account > Membership details):", "Apple developer account");
+        if (team == "") return;
+        var pick = new OpenFileDialog { Title = "The key's .p8 file", Filter = "API key (*.p8)|*.p8" };
+        if (pick.ShowDialog(this) != true) return;
+        try
+        {
+            Log("Checking the key with Apple...");
+            if (await Apple.Save(issuer, keyId, team, File.ReadAllText(pick.FileName)) is { } problem) { Log("Apple didn't accept the key: " + problem); return; }
+            Log("Done: Orchard uses your developer account from now on. Plug in the iPhone and press Install on my iPhone once, to register it, then build. " +
+                "The key is kept encrypted in Orchard's settings, so you can delete the .p8 download.");
+        }
         catch (Exception ex) { Log("That didn't work: " + ex.Message); }
     }
 
@@ -454,13 +488,15 @@ public sealed class MainWindow : Window
     }
 
     /// <summary>A one-line question box. Returns "" when cancelled.</summary>
-    string Ask(string question, string title, string start = "")
+    string Ask(string question, string title, string start = "", bool secret = false)
     {
         var box = new TextBox { Text = start, Margin = new Thickness(0, 8, 0, 12), Padding = new Thickness(3) };
+        // A password shows as dots and is never kept.
+        var hidden = new PasswordBox { Margin = box.Margin, Padding = box.Padding };
         var ok = new Button { Content = "OK", IsDefault = true, Width = 80, HorizontalAlignment = HorizontalAlignment.Right };
         var panel = new StackPanel { Margin = new Thickness(16) };
         panel.Children.Add(new TextBlock { Text = question, TextWrapping = TextWrapping.Wrap });
-        panel.Children.Add(box);
+        panel.Children.Add(secret ? hidden : box);
         panel.Children.Add(ok);
         var dialog = new Window
         {
@@ -469,7 +505,7 @@ public sealed class MainWindow : Window
         };
         ok.Click += (_, _) => dialog.DialogResult = true;
         box.SelectAll();
-        box.Focus();
-        return dialog.ShowDialog() == true ? box.Text.Trim() : "";
+        dialog.Loaded += (_, _) => { if (secret) hidden.Focus(); else box.Focus(); };
+        return dialog.ShowDialog() != true ? "" : secret ? hidden.Password : box.Text.Trim();
     }
 }

@@ -1,4 +1,4 @@
-# Orchard build steps 2
+# Orchard build steps 3
 # Builds this app on GitHub's Macs. Orchard starts it with a push and collects the results.
 # When Orchard gets better steps (a higher number on the first line) it replaces this file at the next build.
 # To keep changes of your own, change the first line to anything else: Orchard then leaves the file alone.
@@ -28,8 +28,23 @@ jobs:
           codesign --force --deep --sign - "$app"
           ditto -c -k --keepParent "$app" out/macOS.zip
       - name: Building the iPhone and iPad app
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
         run: |
-          xcodebuild -target iOS -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
+          if [ -n "$ASC_KEY_ID" ]; then
+            # A paid Apple developer account's API key (set by Orchard): Apple's own tools sign the app for the registered iPhones.
+            printf '%s' "$ASC_KEY" > "$RUNNER_TEMP/key.p8"
+            xcodebuild -target iOS -sdk iphoneos -configuration Release build \
+              CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM_ID" -allowProvisioningUpdates \
+              -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            rm "$RUNNER_TEMP/key.p8"
+          else
+            # Unsigned: Orchard signs it on the PC with a free Apple ID when installing.
+            xcodebuild -target iOS -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
+          fi
           mkdir Payload
           cp -R build/Release-iphoneos/*.app Payload/
           zip -qr out/iOS.ipa Payload

@@ -123,6 +123,24 @@ public static class SelfTest
         designer.Arrange(new System.Windows.Rect(0, 0, 1200, 800));
         designer.Save();
         if (!File.ReadAllText(Path.Combine(dir, "Every.swift")).Contains("struct Every: View")) throw new Exception("The designer didn't write the Swift file.");
+        // The pass for Apple's API is a JWT that Apple can check against the key.
+        using (var key = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256))
+        {
+            var jwt = Apple.Token("issuer", "KEY123", key.ExportPkcs8PrivateKeyPem()).Split('.');
+            static byte[] Unb64(string t) => Convert.FromBase64String(t.Replace('-', '+').Replace('_', '/').PadRight((t.Length + 3) / 4 * 4, '='));
+            if (!key.VerifyData(System.Text.Encoding.ASCII.GetBytes(jwt[0] + "." + jwt[1]), Unb64(jwt[2]), System.Security.Cryptography.HashAlgorithmName.SHA256))
+                throw new Exception("The Apple API pass doesn't verify.");
+            Same("""{"alg":"ES256","kid":"KEY123","typ":"JWT"}""", System.Text.Encoding.UTF8.GetString(Unb64(jwt[0])));
+        }
+        // The iPhone on the cable is found in Apple Devices' list, and its ID gets the dash Apple's API uses.
+        Same("00008110001A2B3C4D5E6F70", Phone.Usb("""
+            <plist><dict><key>DeviceList</key><array>
+            <dict><key>Properties</key><dict><key>ConnectionType</key><string>Network</string><key>SerialNumber</key><string>WIFI</string></dict></dict>
+            <dict><key>Properties</key><dict><key>ConnectionType</key><string>USB</string><key>SerialNumber</key><string>00008110001A2B3C4D5E6F70</string></dict></dict>
+            </array></dict></plist>
+            """) ?? "none");
+        Same("00008110-001A2B3C4D5E6F70", Phone.AppleUdid("00008110001A2B3C4D5E6F70"));
+        Same("0123456789abcdef0123456789abcdef01234567", Phone.AppleUdid("0123456789abcdef0123456789abcdef01234567"));
         _ = new MainWindow();
         Directory.Delete(dir, true);
     }
