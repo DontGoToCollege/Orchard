@@ -122,6 +122,12 @@ public static class SelfTest
         designer.Arrange(new System.Windows.Rect(0, 0, 1200, 800));
         designer.Save();
         if (!File.ReadAllText(Path.Combine(dir, "Every.swift")).Contains("struct Every: View")) throw new Exception("The designer didn't write the Swift file.");
+        // Mirrored networking is added to any .wslconfig without losing what's there.
+        Same("[wsl2]\nnetworkingMode=mirrored", Phone.WithMirrored("")!);
+        Same("[wsl2]\nnetworkingMode=mirrored\nmemory=4GB", Phone.WithMirrored("[wsl2]\nmemory=4GB")!);
+        Same("[wsl2]\r\nnetworkingMode=mirrored\r\nmemory=4GB", Phone.WithMirrored("[wsl2]\r\nnetworkingMode=nat\r\nmemory=4GB")!);
+        Same("[boot]\nsystemd=true\n\n[wsl2]\nnetworkingMode=mirrored", Phone.WithMirrored("[boot]\nsystemd=true")!);
+        if (Phone.WithMirrored("[wsl2]\r\nnetworkingMode = mirrored\r\n") != null) throw new Exception("Mirrored networking was added twice.");
         _ = new MainWindow();
         Directory.Delete(dir, true);
     }

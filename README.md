@@ -36,7 +36,15 @@ Each successful build needs a new version number (the **Version** box moves on b
 ## Getting the app onto a device
 
 - **Mac:** unzip the `macOS.zip` file. The first time, macOS blocks the app because it has no Apple signature: open System Settings, go to Privacy & Security and click **Open Anyway**.
-- **iPhone and iPad:** the `iOS.ipa` file has no Apple signature. A sideloading tool such as Sideloadly or AltStore installs it with your own free Apple ID; apps installed that way stop working after 7 days and need reinstalling. Putting an app on the App Store needs Apple's paid developer program ($99 a year), which Orchard doesn't handle yet.
+- **iPhone and iPad:** plug the iPhone in and press **Install on my iPhone**. Orchard signs the newest `iOS.ipa` with your own Apple ID and installs it, using [xtool](https://github.com/xtool-org/xtool). With a free Apple ID the app stops working after 7 days: press Install again to renew it. Putting an app on the App Store needs Apple's paid developer program ($99 a year), which Orchard doesn't handle yet.
+
+  The first time, Orchard walks you through a one-time setup, asking before each step:
+  1. Apple's free **Apple Devices** app from the Microsoft Store. Open it once with the iPhone plugged in and tap **Trust** on the phone.
+  2. **WSL** (Linux inside Windows), which xtool runs in. It needs a restart, and Ubuntu asks you to pick a user name and password the first time it opens.
+  3. WSL's **mirrored networking**, so WSL can reach the Apple Devices app.
+  4. In the install window: xtool downloads itself, and you sign in with your Apple ID and the code Apple sends you. A free Apple ID uses Apple's private sign-in, so xtool's makers suggest a spare Apple ID.
+
+  After the first install, two switches on the iPhone let the app open: trust yourself under Settings > General > VPN & Device Management, and turn on Settings > Privacy & Security > Developer Mode (the phone restarts). A sideloading tool such as Sideloadly works too, if you'd rather not set up WSL.
 
 ## Good to know
 

@@ -83,6 +83,7 @@ public sealed class MainWindow : Window
         build = B("▶ Build on a cloud Mac", BuildNow, "Saves everything, builds the Mac and iPhone/iPad apps, takes screenshots, and keeps the result");
         build.FontWeight = FontWeights.Bold;
         B("Finished builds", () => { if (app != null) Process.Start("explorer.exe", Directory.CreateDirectory(Path.Combine(app, "Versions", "Archive")).FullName); }, "Open the folder of every build made so far");
+        B("Install on my iPhone", InstallOnPhone, "Signs the newest iPhone app with your Apple ID and installs it on your plugged-in iPhone");
         B("GitHub page", async () => { if (app != null && await Cloud.HasGitHub(app)) await Cloud.Run(app, "gh", "repo", "view", "--web"); else Log("This app isn't on GitHub yet. The first build puts it there."); }, "Open the app's page on GitHub");
 
         tree.MouseDoubleClick += (_, _) => { if (tree.SelectedItem is TreeViewItem { Tag: string p } && File.Exists(p)) Guard(() => Open(p)); };
@@ -295,6 +296,13 @@ public sealed class MainWindow : Window
         }
         catch (Exception ex) { Log("The screenshots didn't arrive: " + ex.Message); }
         finally { Working(false); }
+    }
+
+    async void InstallOnPhone()
+    {
+        if (app == null) { Log("Open or make an app first."); return; }
+        try { await Phone.Install(app, Log, q => MessageBox.Show(this, q, "Orchard", MessageBoxButton.YesNo) == MessageBoxResult.Yes); }
+        catch (Exception ex) { Log("That didn't work: " + ex.Message); }
     }
 
     // ---- files and tabs ----

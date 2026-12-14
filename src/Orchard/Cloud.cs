@@ -262,8 +262,8 @@ public static class Cloud
         await Must(dir, new[] { "gh", "release", "create", "v" + version }.Concat(kept).Concat(new[]
         {
             "--title", $"{name} {version}",
-            "--notes", "Built on a GitHub cloud Mac by Orchard. The .ipa (iPhone and iPad) has no Apple signature: install it with a sideloading tool " +
-                       "such as Sideloadly or AltStore. For the Mac, unzip macOS.zip, and the first time allow the app under System Settings > Privacy & Security.",
+            "--notes", "Built on a GitHub cloud Mac by Orchard. The .ipa (iPhone and iPad) has no Apple signature: install it with Orchard's Install on my iPhone button " +
+                       "or a sideloading tool such as Sideloadly. For the Mac, unzip macOS.zip, and the first time allow the app under System Settings > Privacy & Security.",
         }).ToArray());
         log($"Done: {name} {version} is built. The files are in Versions\\Archive and on the app's GitHub Releases page.");
         return run;
