@@ -40,8 +40,8 @@ Each successful build needs a new version number (the **Version** box moves on b
 
   The first time, Orchard walks you through a one-time setup, asking before each step:
   1. Apple's free **Apple Devices** app from the Microsoft Store. Open it once with the iPhone plugged in and tap **Trust** on the phone.
-  2. **WSL** (Linux inside Windows), which xtool runs in. It needs a restart, and Ubuntu asks you to pick a user name and password the first time it opens.
-  3. WSL's **mirrored networking**, so WSL can reach the Apple Devices app.
+  2. **WSL** (Linux inside Windows), which xtool runs in. Orchard sets it up by itself: Windows asks for permission once, and the PC may need a restart (Orchard offers it). Orchard then downloads its own copy of Ubuntu (about 350 MB) and keeps it apart from any Linux you have, under `%LOCALAPPDATA%\Orchard\Linux`. There's no Linux user name or password to make.
+  3. WSL's **mirrored networking**, so Orchard's Linux can reach the Apple Devices app. Orchard turns it on by itself, and asks first if you already have WSL settings of your own (`.wslconfig`).
   4. In the install window: xtool downloads itself, and you sign in with your Apple ID and the code Apple sends you. A free Apple ID uses Apple's private sign-in, so xtool's makers suggest a spare Apple ID.
 
   After the first install, two switches on the iPhone let the app open: trust yourself under Settings > General > VPN & Device Management, and turn on Settings > Privacy & Security > Developer Mode (the phone restarts). A sideloading tool such as Sideloadly works too, if you'd rather not set up WSL.

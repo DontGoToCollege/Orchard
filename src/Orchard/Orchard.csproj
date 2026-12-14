@@ -9,7 +9,7 @@
     <RootNamespace>Orchard</RootNamespace>
     <AssemblyName>Orchard</AssemblyName>
     <LangVersion>latest</LangVersion>
-    <Version>1.1.2</Version>
+    <Version>1.2.0</Version>
     <Authors>DontGoToCollege</Authors>
     <Product>Orchard</Product>
     <Description>Make iPhone, iPad and Mac apps on Windows: designer, code editor and cloud Mac builds</Description>
