@@ -38,12 +38,8 @@ public static class Cloud
         catch { return "Git isn't installed. Get it from git-scm.com, then start Orchard again."; }
         try
         {
-            var auth = await Run(here, "gh", "auth", "status");
-            if (auth.Code != 0)
+            if ((await Run(here, "gh", "auth", "status")).Code != 0)
                 return "You're not signed in to GitHub. Open a terminal, run \"gh auth login\", then start Orchard again.";
-            // Without the workflow permission GitHub refuses the app's build steps, so no build can start.
-            if (!(auth.Out + auth.Err).Contains("'workflow'"))
-                return "Your GitHub sign-in can't send an app's build steps. Open a terminal, run \"gh auth refresh -h github.com -s workflow\", approve it in the browser, then build again.";
         }
         catch { return "The GitHub tool (gh) isn't installed. Get it from cli.github.com, then start Orchard again."; }
         return null;
@@ -99,6 +95,22 @@ public static class Cloud
     {
         var file = Path.Combine(dir, "project.yml");
         File.WriteAllText(file, Regex.Replace(File.ReadAllText(file), @"(MARKETING_VERSION:\s*)\S+", "${1}" + version));
+    }
+
+    /// <summary>
+    /// GitHub refuses an app's build steps from a sign-in without the workflow permission.
+    /// When it's missing, gh asks for it in a window the owner can see (a code to approve in the browser). True once it's granted.
+    /// </summary>
+    public static async Task<bool> CanSendBuildSteps(Action<string> log)
+    {
+        async Task<bool> Has() { var a = await Run(Path.GetTempPath(), "gh", "auth", "status"); return (a.Out + a.Err).Contains("'workflow'"); }
+        if (await Has()) return true;
+        log("GitHub needs one more permission before it takes an app's build steps. In the window that opens, press Enter, then approve it in the browser.");
+        using (var p = Process.Start(new ProcessStartInfo("gh", "auth refresh -h github.com -s workflow") { UseShellExecute = true })!)
+            await p.WaitForExitAsync();
+        if (await Has()) { log("GitHub has the permission now."); return true; }
+        log("GitHub didn't get the permission, so the build didn't start. Press Build to try again.");
+        return false;
     }
 
     public static async Task<bool> HasGitHub(string dir) => (await Run(dir, "git", "remote", "get-url", "origin")).Code == 0;

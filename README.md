@@ -14,7 +14,7 @@ Orchard is three tools in one window:
 
 - Windows 10 or 11
 - A free [GitHub](https://github.com) account
-- [Git](https://git-scm.com) and the [GitHub tool](https://cli.github.com) (`gh`), signed in with `gh auth login -s workflow` (the `workflow` permission lets Orchard send each app its build steps)
+- [Git](https://git-scm.com) and the [GitHub tool](https://cli.github.com) (`gh`), signed in with `gh auth login`. The first build asks GitHub for one more permission (`workflow`, to send the app's build steps): press Enter in the window that opens and approve it in the browser
 
 Orchard tells you in one sentence if any of these is missing.
 

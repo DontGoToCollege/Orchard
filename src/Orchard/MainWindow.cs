@@ -260,6 +260,10 @@ public sealed class MainWindow : Window
     {
         if (app == null) { Log("Open or make an app first."); return; }
         SaveAll();
+        build.IsEnabled = false;
+        try { if (!await Cloud.CanSendBuildSteps(Log)) return; }
+        catch (Exception ex) { Log("That didn't work: " + ex.Message); return; }
+        finally { build.IsEnabled = true; }
         PickUpOutsideChanges();
         if (version.Text.Trim() != Cloud.Version(app)) Cloud.SetVersion(app, version.Text.Trim());
         PickUpOutsideChanges();
