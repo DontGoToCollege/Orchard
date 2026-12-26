@@ -56,9 +56,11 @@ public sealed class MainWindow : Window
         clock.IsEnabled = working > 0;
     }
 
+    static readonly string AppVersion = typeof(MainWindow).Assembly.GetName().Version!.ToString(3);
+
     public MainWindow()
     {
-        Title = "Orchard";
+        Title = $"Orchard {AppVersion}";
         Width = 1200;
         Height = 760;
         WindowState = WindowState.Maximized;
@@ -201,7 +203,7 @@ public sealed class MainWindow : Window
         docs.Clear();
         tabs.Items.Clear();
         app = dir;
-        Title = "Orchard: " + Path.GetFileName(dir);
+        Title = $"Orchard {AppVersion}: {Path.GetFileName(dir)}";
         version.Text = Cloud.Version(dir);
         Directory.CreateDirectory(Path.GetDirectoryName(LastFile)!);
         File.WriteAllText(LastFile, dir);
